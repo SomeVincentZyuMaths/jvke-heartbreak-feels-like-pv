@@ -89,11 +89,14 @@ class Arrangement:
                 self.visibility[:, row] = np.maximum(self.visibility[:, row], enter * leave)
         self.fps = fps
 
-    def at(self, t):
+    def visibility_at(self, t):
         frame = np.clip(t * self.fps, 0., len(self.visibility) - 1.)
         i = int(frame)
-        weight = self.visibility[i] + (frame - i) * (
+        return self.visibility[i] + (frame - i) * (
             self.visibility[min(i + 1, len(self.visibility) - 1)] - self.visibility[i])
+
+    def at(self, t):
+        weight = self.visibility_at(t)
         natural = FULL_HEIGHTS * weight
         flex = natural * GROWTH
         free = FULL_HEIGHTS.sum() - natural.sum()

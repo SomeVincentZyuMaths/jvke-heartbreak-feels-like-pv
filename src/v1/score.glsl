@@ -25,7 +25,8 @@ uniform sampler2D brush, motion, resonance, keys, partials;
 uniform float moment, duration, frameRate, nframes, pitchFirst, pitchCount, beat, phase;
 uniform vec2 regions[REGION_COUNT];
 out vec4 color;
-const float left=272., right=1824., hit=704., speed=174.;
+const float left=272., right=1824., hit=704.;
+uniform float speed;
 const vec3 ink=vec3(.919,.821,.725), grid=vec3(.72,.481,.417);
 const vec3 voice=vec3(1.,.606,.523), bass=vec3(.882,.666,.78);
 
@@ -168,6 +169,7 @@ void main(){
 in vec4 note;
 in float family;
 uniform float moment;
+uniform float speed;
 out vec2 local;
 flat out float widthPx, weight, active, past;
 flat out int kind;
@@ -175,9 +177,9 @@ void main(){
     const vec2 corners[4]=vec2[4](vec2(0,0),vec2(1,0),vec2(0,1),vec2(1,1));
     vec2 corner=corners[gl_VertexID];
     kind=int(family+.5); weight=note.w;
-    widthPx=kind<2?max(2.,(note.y-note.x)*174.):0.;
+    widthPx=kind<2?max(2.,(note.y-note.x)*speed):0.;
     local=vec2(mix(-9.,widthPx+9.,corner.x),mix(-10.,10.,corner.y));
-    vec2 p=vec2(704.+(note.x-moment)*174.,note.z)+local;
+    vec2 p=vec2(704.+(note.x-moment)*speed,note.z)+local;
     active=kind<2?step(note.x,moment)*(1.-step(note.y,moment)):
         step(note.x,moment)*(1.-smoothstep(0.,.14,moment-note.x));
     past=step(note.y,moment);

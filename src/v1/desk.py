@@ -33,7 +33,7 @@ class FoldingDesk(Folio):
     def __init__(self, garden, data):
         super().__init__(garden, data)
         self.target = garden.art_fbo
-        self.arrangement = Arrangement(data, self.type.cues)
+        self.arrangement = getattr(garden, "arrangement_type", Arrangement)(data, self.type.cues)
         self.credit_start = max(self.type.cues[-1].end, self.duration - .55)
         self.engraved = self.ctx.texture((self.width, self.height), 4)
         self.engraved.repeat_x = self.engraved.repeat_y = False
@@ -46,13 +46,27 @@ class FoldingDesk(Folio):
         self.octave_names = {s: self.stamp(s, 15, MUTED) for row in OCTAVES for _, s in row}
         self.card = self.upload(source_card())
 
-    def engrave(self, t, layout, opacity):
-        a, b = np.searchsorted(self.key_start, [t - self.max_note - .02, t], side="right")
+    def keys_at(self, t):
+        a, b = np.searchsorted(self.key_start, [t - self.max_note - .14, t], side="right")
         recent = self.score[a:b]
         sounding = recent[recent[:, 1] > t, 2].astype(int)
         self.active_keys.fill(0)
-        self.active_keys[sounding] = 255
+        if self.screen_events:
+            # Merge overlapping releases at a pitch by maximum brightness.
+            decay = np.clip((t-recent[:, 1]) / .13, 0., 1.)
+            level = 255 * (1. - decay * decay * (3. - 2. * decay))
+            np.maximum.at(self.active_keys, recent[:, 2].astype(int), level.astype("u1"))
+        else:
+            self.active_keys[sounding] = 255
         self.keys.write(self.active_keys.tobytes())
+        return sounding
+
+    def draw_events(self, t):
+        self.event["moment"].value = t
+        self.event_vao.render(gl.TRIANGLE_STRIP, vertices=4, instances=self.note_count)
+
+    def engrave(self, t, layout, opacity):
+        sounding = self.keys_at(t)
         self.desk_fbo.use()
         self.ctx.disable(gl.BLEND)
         for texture, unit in [(self.brush, 1), (self.motion, 5), (self.bands, 6),
@@ -62,8 +76,8 @@ class FoldingDesk(Folio):
         self.paper_vao.render(vertices=3)
         self.ctx.enable(gl.BLEND)
         self.ctx.blend_func = (gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-        self.event["moment"].value = t
-        self.event_vao.render(gl.TRIANGLE_STRIP, vertices=4, instances=self.note_count)
+        if not self.screen_events:
+            self.draw_events(t)
         self.target.use()
         self.ctx.blend_func = (gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
         rows = np.column_stack((layout.tops, layout.heights, EDGES[:-1], HEIGHTS)).astype("f4")
@@ -71,6 +85,11 @@ class FoldingDesk(Folio):
         self.reflow["scoreOpacity"].value = opacity
         self.engraved.use(9)
         self.reflow_vao.render(vertices=3)
+        if self.screen_events:
+            # Stamp moving notes at final pixel size after folding the paper.
+            self.event["screenRows"].write(rows.tobytes())
+            self.event["scoreOpacity"].value = opacity
+            self.draw_events(t)
         # Only the leading piano events in the buffer light the playhead.
         self.strike["pianoRows"].write(rows[1:3].tobytes())
         self.strike["scoreOpacity"].value = opacity

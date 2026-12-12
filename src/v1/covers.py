@@ -57,8 +57,8 @@ def branches(art):
 
 def refrain(art, master=MASTER, branch=None):
     data = subprocess.check_output([
-        "ffmpeg", "-nostdin", "-v", "error", "-ss", "58.9", "-i", str(master),
-        "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-",
+        "ffmpeg", "-nostdin", "-v", "error", "-ss", "58.9", "-threads", "1", "-i", str(master),
+        "-frames:v", "1", "-filter_threads", "1", "-threads", "1", "-f", "image2pipe", "-vcodec", "png", "-",
     ])
     frame = Image.open(BytesIO(data)).convert("RGB")
     if branch is None:

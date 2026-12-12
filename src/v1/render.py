@@ -23,7 +23,7 @@ AUDIO = ROOT / "music/heartbreak.mp3"
 TAIL = 4.0
 
 
-def main(version="v1", artwork=ROOT/"cover/heartbreak.jpg", branch=None):
+def main(version="v1", artwork=ROOT/"cover/heartbreak.jpg", branch=None, renderer=Renderer):
     title = f"JVKE - this is what heartbreak feels like ({version.upper()} 1080p60)"
     master = ROOT / "output" / version / (title + ".mp4")
     scratch = Path("D:/temp/codex") / ROOT.name / version
@@ -38,7 +38,7 @@ def main(version="v1", artwork=ROOT/"cover/heartbreak.jpg", branch=None):
             raise ValueError("Analysis and recording differ")
         if str(data["source_sha"]) != sha256((ROOT/"score/hard.json").read_bytes()).hexdigest():
             raise ValueError("Score and alignment differ")
-        scene = Renderer(1920,1080,data,AUDIO,artwork,background,branch)
+        scene = renderer(1920,1080,data,AUDIO,artwork,background,branch)
     if args.stills:
         for t in args.stills:
             frame = Image.frombytes("RGB",(1920,1080),scene.render(t))

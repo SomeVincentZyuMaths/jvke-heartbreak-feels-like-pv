@@ -1,10 +1,10 @@
 # JVKE · this is what heartbreak feels like
 
-[下载 V1.1 成片](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/JVKE-this-is-what-heartbreak-feels-like-v1.1-1080p60.mp4) · [三款高清封面](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/tag/v1.1) · [简体中文 SRT](subtitles/heartbreak.zh-CN.srt) · [English SRT](subtitles/heartbreak.en.srt) · [背景提示词](prompt/image/)
+[下载 V1.2 成片](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/JVKE-this-is-what-heartbreak-feels-like-v1.2-1080p60.mp4) · [绿蛇循环动图](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/snake-loop.gif) · [三款高清封面](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/tag/v1.2) · [简体中文 SRT](subtitles/heartbreak.zh-CN.srt) · [English SRT](subtitles/heartbreak.en.srt) · [背景提示词](prompt/image/)
 
 | 绯红花枝 | 副歌里的 snake | 撕开的心 |
 | :---: | :---: | :---: |
-| [![绯红画布上的英文歌名与绿蛇](docs/covers/01-vermilion.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/01-vermilion.jpg) | [![白花和绿蛇之间的绿色韵脚，下方是钢琴与混音频谱](docs/covers/02-snake.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/02-snake.jpg) | [![米色纸上的破碎花心](docs/covers/03-torn-heart.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/03-torn-heart.jpg) |
+| [![绯红画布上的英文歌名与绿蛇](docs/covers/01-vermilion.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/01-vermilion.jpg) | [![白花和绿蛇之间的绿色韵脚，下方是钢琴与混音频谱](docs/covers/02-snake.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/02-snake.jpg) | [![米色纸上的破碎花心](docs/covers/03-torn-heart.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/03-torn-heart.jpg) |
 
 点击预览可下载 1920 × 1080 的 JPG 原图。第二款的钢琴音条和频谱取自成片 **00:58.90**。
 
@@ -13,9 +13,9 @@
 ```text
 JVKE《this is what heartbreak feels like》｜绯红编曲谱
 
-把单曲封面里的那条绿蛇藏进了韵脚。普通词跟着人声亮起绯红色，唱到 face、fake、shame、snake 时就换成蛇绿。留意 00:24，英文 snake、中文的“蛇”和右上角的绿蛇会一起发光。
+把单曲封面里的那条绿蛇藏进了韵脚。普通词跟着人声亮起绯红色，唱到 face、fake、shame、snake 时就换成蛇绿。留意 00:24，绿蛇抬头吐信，和英文 snake、中文的“蛇”一起发光。
 
-背景用 GPT Image 重绘了原封面的花枝和绿蛇。
+GPT Image 重绘封面，GLSL 让花枝和蛇动起来。
 
 原唱 JVKE
 词曲 ZVC / JVKE / Aidan Penn Peterson
@@ -28,6 +28,14 @@ https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv
 
 原曲、录音、歌词、译词、封面美术及钢琴改编谱的版权归各自原作者或权利人所有。
 ```
+
+## V1.2 的绿蛇与钢琴
+
+**00:24.06**，第一句 *Guess my lover was a snake* 唱到最后一个词时，蛇头抬到最高处，舌尖探出，盘在树干上的那一圈仍扣着树皮。按 110 BPM 算，每 8 拍约 4.36 秒。前 4 拍抬头，后 4 拍沿原路回落，两个转折点的速度自然降到零。左边的花枝轻轻摆动。[绿蛇局部 GIF](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.2/snake-loop.gif)
+
+V1.1 整幅画上从 (412, 550) 开始的 512 × 512 区域是这段动画的底稿。先用 GPT Image 补画蛇身挡住的树枝和红色油彩，把返回的 1254 × 1254 静态图保存到 `cover/v1.2/clean-branch.png`。再从原画提取绿蛇，按蛇头、颈部和蛇腹分别控制位移。成片以 60 fps 逐帧计算，独立的 GIF 用同一套动画导出，含 109 帧。[补画提示词](prompt/image/04-clean-branch.txt) · [提取蒙版与节拍](src/v1.2/motion.py) · [背景动画](src/v1.2/night.glsl) · [动图导出](src/v1.2/loop.py)
+
+**00:25 左右**，鼓组进入时可以观察上下两行钢琴。人声向上展开，贝斯和鼓组在钢琴下方分配空间，钢琴两行的高度和位置固定。音条直接画到最终画面，和网格、谱面歌词一起每帧向左移动 3 像素。音条边缘用三次采样平滑，琴键和判定线在松键后用 0.13 秒淡出。[声部布局](src/v1.2/render.py) · [音符与判定线](src/v1.2/events.glsl)
 
 ## V1.1 的两幅画
 
@@ -54,7 +62,7 @@ V1 取景时放大了封面上方的一小簇白花。V1.1 用 GPT Image 2 分�
 
 钢琴高低音区与右下角键盘使用 PianoBlox Sheets 公开的 Hard 版钢琴改编谱，共 1,049 个音符。谱面标注来源为 `user-provided`，原 MIDI 文件名为 `candidate-1-hard.mid`，文件中没有列出个人编谱者。[谱面页面](https://pianoblox.com/sheets/this-is-what-heartbreak-feels-like) · [逐音文件 hard.json](https://pianoblox.com/generated/songs/this-is-what-heartbreak-feels-like/hard.json)
 
-分析脚本遍历 `playbackTimeline.events` 中每个事件的 `keyTimings`。谱面用 `summary.bpm` 的 120 作为时间换算基准。把谱面与录音的音高分布对齐后，整条钢琴轨前移 5.02 秒。节拍灯采用录音的 110 BPM。[谱面解析及对齐](src/analysis/analyze.py) · [判定线与音条](src/v1/score.glsl)
+分析脚本遍历 `playbackTimeline.events` 中每个事件的 `keyTimings`。谱面用 `summary.bpm` 的 120 作为时间换算基准。把谱面与录音的音高分布对齐后，整条钢琴轨前移 5.02 秒。节拍灯采用录音的 110 BPM。[谱面解析及对齐](src/analysis/analyze.py) · [判定线与音条](src/v1.2/events.glsl)
 
 | 逐音数据 | 画面中的对应关系 |
 | --- | --- |
@@ -73,7 +81,7 @@ V1 取景时放大了封面上方的一小簇白花。V1.1 用 GPT Image 2 分�
 
 Windows 环境需要 uv、FFmpeg、FFprobe、OpenGL 3.3、Georgia 和 Noto Serif SC。Git 保存源代码、提示词、字幕和预览图。复现时请准备对应的素材版本。
 
-- 录音放在 `music/heartbreak.mp3`，封面放在 `cover/heartbreak.jpg`，两张重绘图按上表存放。
+- 录音放在 `music/heartbreak.mp3`，封面放在 `cover/heartbreak.jpg`，两张重绘图按上表存放，补绘的无蛇底图放在 `cover/v1.2/clean-branch.png`。
 - 在 `lyric/` 下放入 `heartbreak.en.lrc`、`heartbreak.zh.lrc` 和 `heartbreak.yrc`。
 - 在 `score/` 下放入 `hard.json`。分析脚本也可按上面的链接下载并校验该版本的 SHA-256。
 
@@ -86,11 +94,13 @@ uv run --python 3.12 src/analysis/timing.py
 uv run --python 3.13 src/analysis/separate.py "$work/stems"
 uv run --python 3.12 src/analysis/analyze.py $work
 uv run --python 3.12 src/v1/export_subtitles.py
-uv run --python 3.12 src/v1.1/render.py
-uv run --python 3.12 src/v1.1/covers.py
+$env:OPENBLAS_NUM_THREADS = '1'
+uv run --python 3.12 src/v1.2/loop.py
+uv run --python 3.12 src/v1.2/render.py
+uv run --python 3.12 src/v1.2/covers.py
 ```
 
-成片以 1920 × 1080、60 fps 输出到 `output/v1.1/`，末尾留 4 秒展示出处。渲染完成后会在 Windows 资源管理器中选中视频。若直接使用 Release 中的 MP4 制作封面，先保存为 `output/v1.1/JVKE - this is what heartbreak feels like (V1.1 1080p60).mp4`。封面原图写入 `output/v1.1/covers/`，缩略图写入 `docs/covers/`。[V1.1 渲染入口](src/v1.1/render.py) · [封面脚本](src/v1.1/covers.py) · [V1 渲染入口](src/v1/render.py)
+成片以 1920 × 1080、60 fps 输出到 `output/v1.2/`，末尾留 4 秒展示出处。渲染完成后会在 Windows 资源管理器中选中视频。若直接使用 Release 中的 MP4 制作封面，先保存为 `output/v1.2/JVKE - this is what heartbreak feels like (V1.2 1080p60).mp4`。封面原图写入 `output/v1.2/covers/`，缩略图写入 `docs/covers/`。独立动图写入 `cover/v1.2/snake-loop.gif`。[V1.2 渲染入口](src/v1.2/render.py) · [封面脚本](src/v1.2/covers.py) · [V1.1 渲染入口](src/v1.1/render.py) · [V1 渲染入口](src/v1/render.py)
 
 ## 原曲与署名
 

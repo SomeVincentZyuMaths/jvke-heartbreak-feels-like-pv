@@ -58,6 +58,7 @@ class Folio:
         self.starts=[t for t,_ in PARTS]
         self.score=data["piano"].copy()
         self.shader=sections(HERE/"score.glsl")
+        self.shader.update(getattr(garden, "event_shaders", {}))
         self.shader["score.frag"] = f"#define REGION_COUNT {len(self.windows)}\n" + self.shader["score.frag"]
         self.shader.update(sections(HERE/"reflow.glsl"))
         self.shader["lyric.frag"] = sections(HERE/"lyrics.glsl")["type.frag"]
@@ -69,6 +70,8 @@ class Folio:
             sub.y = lowest + 32.
             self.type.layouts[i]=(lines,sub,ink_center([*lines,sub]))
         self.paper=self.program("screen.vert","score.frag")
+        self.scroll_speed = getattr(garden, "scroll_speed", 174.)
+        self.paper["speed"].value = self.scroll_speed
         self.paper_vao=self.ctx.vertex_array(self.paper,[])
         self.motion_data=motion=data["motion"].astype("f4")
         self.partial_data=data["partials"].copy()
@@ -103,6 +106,8 @@ class Folio:
         marks=np.asarray(marks,"f4")
         self.note_buffer=self.ctx.buffer(marks.tobytes())
         self.event=self.program("event.vert","event.frag")
+        self.event["speed"].value = self.scroll_speed
+        self.screen_events = "screenRows" in self.event
         self.event["renderWidth"].value=float(self.width)
         events = [(self.note_buffer,"4f 1f /i","note","family")]
         self.event_vao=self.ctx.vertex_array(self.event,events)

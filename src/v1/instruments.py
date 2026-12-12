@@ -140,16 +140,16 @@ class InstrumentDesk(FoldingDesk):
                 tint = (153, 255, 149, 255) if accented else INK
                 cache[key] = self.stamp(word, 16, tint)
             texture = cache[key]
-            x = start * 174.
+            x = start * self.scroll_speed
             lane = 0 if free[0] <= x else int(free[1] < free[0])
             free[lane] = x + texture.width + 4.
             labels.append((start, stop, texture, lane))
         next_x = [math.inf, math.inf]
         self.word_metrics = {}
         for start, _, texture, lane in reversed(labels):
-            width = min(texture.width, next_x[lane] - start * 174. - 3.)
+            width = min(texture.width, next_x[lane] - start * self.scroll_speed - 3.)
             self.word_metrics[start] = (lane, width)
-            next_x[lane] = start * 174.
+            next_x[lane] = start * self.scroll_speed
         return [(a, b, tex) for a, b, tex, _ in labels]
 
     def vocal_words(self, t, layout, alpha):
@@ -163,7 +163,7 @@ class InstrumentDesk(FoldingDesk):
         first, last = np.searchsorted(self.word_starts, [t - 3.15, t + WORD_PREVIEW], side="right")
         for start, _, texture in self.word_labels[first:last]:
             lane, width = self.word_metrics[start]
-            x = 704. + (start - t) * 174.
+            x = 704. + (start - t) * self.scroll_speed
             y = top + lane * 19.
             opacity = smooth((t - start + WORD_PREVIEW) / .26)
             self.label["rect"].value = (x + 3., y, width, texture.height)

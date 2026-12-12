@@ -55,15 +55,20 @@ def branches(art):
     return canvas
 
 
-def refrain(art):
+def refrain(art, master=MASTER, branch=None):
     data = subprocess.check_output([
-        "ffmpeg", "-nostdin", "-v", "error", "-ss", "58.9", "-i", str(MASTER),
+        "ffmpeg", "-nostdin", "-v", "error", "-ss", "58.9", "-i", str(master),
         "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-",
     ])
     frame = Image.open(BytesIO(data)).convert("RGB")
-    left = painting(art, (686, 32, 2846, 1247))
+    if branch is None:
+        left = painting(art, (686, 32, 2846, 1247))
+    else:
+        left = Image.new("RGB", SIZE, WINE)
+        left.paste(branch.resize((1140, 1140), Image.Resampling.LANCZOS), (0, -28))
     right = painting(art, (0, 1340, 1816, 2362))
-    mask = image(np.broadcast_to(np.clip((X-540)/900, 0, 1), (H,W))*255)
+    blend_width = 580 if branch is not None else 900
+    mask = image(np.broadcast_to(np.clip((X-540)/blend_width, 0, 1), (H,W))*255)
     canvas = Image.composite(right, left, mask)
     shade = np.clip((np.abs(X-960)-388)/342, 0, 1)*np.clip((680-Y)/190, 0, 1)
     canvas = image(np.asarray(canvas)*(.10+.85*shade[..., None])+[48, 3, 6])
@@ -84,7 +89,7 @@ def refrain(art):
     return image(pixels)
 
 
-def torn_heart(art):
+def torn_heart(art, crop=(68, 1190, 2020, 2288)):
     canvas = Image.new("RGB", SIZE, "#f6e8cc")
     # Cut an asymmetric lightning tear through two halves of the floral heart.
     theta = np.linspace(0, 2*np.pi, 1300)
@@ -97,7 +102,7 @@ def torn_heart(art):
     rough = np.random.default_rng(110).normal(0, 3.5, (H,1))
     gap = np.abs(X-edge-rough) < (8 + .032*np.abs(Y-880))
     mask = image(np.where(gap, 0, np.asarray(shape))).filter(ImageFilter.GaussianBlur(.68))
-    floral = painting(art,(68, 1190, 2020, 2288))
+    floral = painting(art, crop)
     shadow = mask.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v*.35))
     canvas.paste(WINE, (6,15,W+6,H+15), shadow)
     canvas.paste(floral, mask=mask)
@@ -113,15 +118,24 @@ def torn_heart(art):
     return canvas
 
 
-def main():
-    art = Image.open(ROOT / "cover/heartbreak.jpg").convert("RGB")
+def main(artwork=ROOT/"cover/heartbreak.jpg", master=MASTER, branch_path=None):
+    # Artwork crops use coordinates on the 3000px original cover.
+    art = Image.open(artwork).convert("RGB")
+    if art.size != (3000, 3000):
+        art = art.resize((3000, 3000), Image.Resampling.LANCZOS)
+    branch = Image.open(branch_path).convert("RGB") if branch_path else None
+    output = master.parent / "covers"
     previews = ROOT / "docs/covers"
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     previews.mkdir(parents=True, exist_ok=True)
-    for name, draw in [("01-vermilion", branches), ("02-snake", refrain), ("03-torn-heart", torn_heart)]:
+    # Place the snake's entire head on the right of the torn edge.
+    heart = torn_heart(art, (0, 1180, 1856, 2224)) if branch is not None else torn_heart(art)
+    designs = [("01-vermilion", branches(art)), ("02-snake", refrain(art, master, branch)),
+               ("03-torn-heart", heart)]
+    for name, design in designs:
         noise = np.random.default_rng(110).normal(0, 2.2, (H,W,1))
-        canvas = image(np.asarray(draw(art))+noise)
-        canvas.save(OUTPUT / f"{name}.jpg", quality=94, subsampling=0, optimize=True)
+        canvas = image(np.asarray(design)+noise)
+        canvas.save(output / f"{name}.jpg", quality=94, subsampling=0, optimize=True)
         preview = canvas.resize((720,405), Image.Resampling.LANCZOS)
         preview.save(previews / f"{name}.jpg", quality=90, optimize=True)
 

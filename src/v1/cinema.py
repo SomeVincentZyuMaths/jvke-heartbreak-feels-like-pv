@@ -18,8 +18,17 @@ def sections(path):
     return {name: "\n".join(rows) for name, rows in blocks.items()}
 
 
+def painting_texture(ctx, path):
+    with Image.open(path) as cover:
+        texture = ctx.texture(cover.size, 3, cover.convert("RGB").tobytes(), alignment=1)
+    texture.build_mipmaps()
+    texture.repeat_x = texture.repeat_y = False
+    return texture
+
+
 class Renderer:
-    def __init__(self, width, height, data, source):
+    def __init__(self, width, height, data, source, artwork=HERE.parents[1]/"cover/heartbreak.jpg",
+                 background=HERE/"night.glsl", branch=None):
         from typography import Typography, load_cues
         from instruments import InstrumentDesk
 
@@ -35,10 +44,8 @@ class Renderer:
         self.lyric_target = ctx.framebuffer([self.art, self.word_light])
         self.out = ctx.simple_framebuffer((width, height), components=4)
         root = HERE.parents[1]
-        with Image.open(root/"cover/heartbreak.jpg") as cover:
-            self.cover = ctx.texture(cover.size, 3, cover.convert("RGB").tobytes(), alignment=1)
-        self.cover.build_mipmaps()
-        self.cover.repeat_x = self.cover.repeat_y = False
+        self.cover = painting_texture(ctx, artwork)
+        self.branch = painting_texture(ctx, branch) if branch else None
         noise = np.random.default_rng(1936117399).integers(0,256,(256,256),dtype="u1")
         self.grain = ctx.texture((256,256), 1, noise.tobytes())
         self.grain.filter = (gl.NEAREST,gl.NEAREST)
@@ -52,12 +59,14 @@ class Renderer:
                        if word.casefold() == "snake"]
         self.type = Typography(ctx, cues)
         self.type = InstrumentDesk(self, data, source)
-        self.type.shader.update(sections(HERE/"night.glsl"))
+        self.type.shader.update(sections(background))
         self.sky = self.type.program("screen.vert","night.frag")
         self.finish = self.type.program("screen.vert","film.frag")
         self.sky_vao = ctx.vertex_array(self.sky,[])
         self.finish_vao = ctx.vertex_array(self.finish,[])
         self.sky["coverArt"].value = 0
+        if self.branch is not None:
+            self.sky["flowerArt"].value = 1
         self.sky["grain"].value = 2
         self.finish["frame"].value = 0
         self.finish["grain"].value = 2
@@ -71,6 +80,8 @@ class Renderer:
         self.art_fbo.use()
         ctx.disable(gl.BLEND)
         self.cover.use(0)
+        if self.branch is not None:
+            self.branch.use(1)
         self.grain.use(2)
         bands = self.type.spectrum.at(t)
         self.sky["moment"].value = t

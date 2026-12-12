@@ -1,0 +1,97 @@
+# JVKE · this is what heartbreak feels like
+
+[下载 V1.1 成片](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/JVKE-this-is-what-heartbreak-feels-like-v1.1-1080p60.mp4) · [三款高清封面](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/tag/v1.1) · [简体中文 SRT](subtitles/heartbreak.zh-CN.srt) · [English SRT](subtitles/heartbreak.en.srt) · [背景提示词](prompt/image/)
+
+| 绯红花枝 | 副歌里的 snake | 撕开的心 |
+| :---: | :---: | :---: |
+| [![绯红画布上的英文歌名与绿蛇](docs/covers/01-vermilion.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/01-vermilion.jpg) | [![白花和绿蛇之间的绿色韵脚，下方是钢琴与混音频谱](docs/covers/02-snake.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/02-snake.jpg) | [![米色纸上的破碎花心](docs/covers/03-torn-heart.jpg)](https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv/releases/download/v1.1/03-torn-heart.jpg) |
+
+点击预览可下载 1920 × 1080 的 JPG 原图。第二款的钢琴音条和频谱取自成片 **00:58.90**。
+
+## B 站投稿简介
+
+```text
+JVKE《this is what heartbreak feels like》｜绯红编曲谱
+
+把单曲封面里的那条绿蛇藏进了韵脚。普通词跟着人声亮起绯红色，唱到 face、fake、shame、snake 时就换成蛇绿。留意 00:24，英文 snake、中文的“蛇”和右上角的绿蛇会一起发光。
+
+背景用 GPT Image 重绘了原封面的花枝和绿蛇。
+
+原唱 JVKE
+词曲 ZVC / JVKE / Aidan Penn Peterson
+中文译词 开学恨苦
+钢琴谱来自 PianoBlox Sheets 的 Hard 版，含 1,049 个音符。其他声部由录音分轨分析得到。
+https://pianoblox.com/generated/songs/this-is-what-heartbreak-feels-like/hard.json
+
+GitHub
+https://github.com/SomeVincentZyuMaths/jvke-heartbreak-feels-like-pv
+
+原曲、录音、歌词、译词、封面美术及钢琴改编谱的版权归各自原作者或权利人所有。
+```
+
+## V1.1 的两幅画
+
+下图取自两版成片 **00:24.05** 的左上角，每侧都是原尺寸的 454 × 320 像素。左边是 V1，右边是 V1.1。
+
+![同一时刻的花瓣、花蕊和油彩笔触对比，左为原封面取景，右为单独重绘的花枝](docs/preview/petals.png)
+
+V1 取景时放大了封面上方的一小簇白花。V1.1 用 GPT Image 2 分两次重绘，右边取整幅画里的蛇，左边单独用花枝特写。两侧各自缓慢移动，画面中间压暗，让浅色歌词留在深红底上。唱到 *snake* 时，着色器依据绿色与红、蓝通道的差值提取蛇身，随单词的时间包络点亮鳞片。[背景着色器](src/v1.1/night.glsl) · [歌词与画面时钟](src/v1/cinema.py)
+
+| 编辑参考图 | 提示词原文 | 本地输出 |
+| --- | --- | --- |
+| 3000 × 3000 单曲封面 | [整幅画](prompt/image/01-restored.txt) | `cover/v1.1/restored.png` |
+| 同一封面从左上角坐标 (690, 0) 裁出的 1380 × 1380 区域 | [花枝特写](prompt/image/02-branch.txt) | `cover/v1.1/branch.png` |
+
+两次图片编辑均使用 `gpt-image-2` 和 `quality=high`，接口实际返回两张 1254 × 1254 的 PNG。花瓣和笔触由模型依照参考图补绘，每次生成的细节会有差异。
+
+## 跟着画面听
+
+- **00:07.49** 第一行人声进入。上方双语歌词提前 0.25 秒渐显，谱面上的英文词提前约 0.48 秒从判定线右侧出现。英文逐词亮起，中文按照对应短语同步变色。[入场动画](src/v1/instruments.py) · [韵脚选择](src/v1/typography.py)
+- **00:24、00:59、02:27** 可以同时看英文 *snake*、中文“蛇”和右上角的蛇身。其他重点韵脚也会从绯红切到绿色。[高亮和眩光](src/v1/reflow.glsl)
+- **00:25 左右** 鼓组切入。四盏灯沿 110 BPM 的四拍循环亮起，谱面会给正在演奏的声部让出空间。底部 192 个频带覆盖 20 Hz 到 20 kHz。[音轨折叠](src/v1/arrangement.py) · [频谱](src/v1/spectrum.py)
+
+### 钢琴谱和分轨从哪里来
+
+钢琴高低音区与右下角键盘使用 PianoBlox Sheets 公开的 Hard 版钢琴改编谱，共 1,049 个音符。谱面标注来源为 `user-provided`，原 MIDI 文件名为 `candidate-1-hard.mid`，文件中没有列出个人编谱者。[谱面页面](https://pianoblox.com/sheets/this-is-what-heartbreak-feels-like) · [逐音文件 hard.json](https://pianoblox.com/generated/songs/this-is-what-heartbreak-feels-like/hard.json)
+
+分析脚本遍历 `playbackTimeline.events` 中每个事件的 `keyTimings`。谱面用 `summary.bpm` 的 120 作为时间换算基准。把谱面与录音的音高分布对齐后，整条钢琴轨前移 5.02 秒。节拍灯采用录音的 110 BPM。[谱面解析及对齐](src/analysis/analyze.py) · [判定线与音条](src/v1/score.glsl)
+
+| 逐音数据 | 画面中的对应关系 |
+| --- | --- |
+| `startBeat + delayBeats` | 换算成秒并减去 5.02，决定音头到达判定线的时刻 |
+| `durationBeats` | 延音长度及琴键亮起的时长 |
+| `midi` | 音高、琴键与音区，60 及以上进入高音区 |
+| `velocity` | 音符力度，影响音条和发光强度 |
+
+用 HTDemucs 将录音拆成人声、贝斯、鼓和其余伴奏。人声与贝斯显示估计音高，鼓轨根据不同频段的瞬态标记底鼓、军鼓和镲，其余伴奏显示谐波纹理。成片音频使用原混音。[分轨脚本](src/analysis/separate.py)
+
+## B 站双语字幕
+
+两份 UTF-8 SRT 共用 63 句时间轴，从 00:07.490 到 02:27.780。英文共 305 个词。字幕按实际演唱区间导出，片头、句间休止与末尾出处页留空。网易云逐词 YRC 提供英文时间，双语 LRC 和中文短语映射决定译文高亮。[中文](subtitles/heartbreak.zh-CN.srt) · [英文](subtitles/heartbreak.en.srt) · [校时](src/analysis/timing.py) · [导出](src/v1/export_subtitles.py)
+
+## 本地重渲染
+
+Windows 环境需要 uv、FFmpeg、FFprobe、OpenGL 3.3、Georgia 和 Noto Serif SC。Git 保存源代码、提示词、字幕和预览图。复现时请准备对应的素材版本。
+
+- 录音放在 `music/heartbreak.mp3`，封面放在 `cover/heartbreak.jpg`，两张重绘图按上表存放。
+- 在 `lyric/` 下放入 `heartbreak.en.lrc`、`heartbreak.zh.lrc` 和 `heartbreak.yrc`。
+- 在 `score/` 下放入 `hard.json`。分析脚本也可按上面的链接下载并校验该版本的 SHA-256。
+
+在项目根目录运行以下命令。前三步生成歌词时序、临时分轨和 `score/arrangement.npz`，已有匹配的分析结果时可从导出字幕开始。
+
+```powershell
+$work = Join-Path 'D:/temp/codex' (Get-Item .).Name
+New-Item -ItemType Directory -Path score -Force
+uv run --python 3.12 src/analysis/timing.py
+uv run --python 3.13 src/analysis/separate.py "$work/stems"
+uv run --python 3.12 src/analysis/analyze.py $work
+uv run --python 3.12 src/v1/export_subtitles.py
+uv run --python 3.12 src/v1.1/render.py
+uv run --python 3.12 src/v1.1/covers.py
+```
+
+成片以 1920 × 1080、60 fps 输出到 `output/v1.1/`，末尾留 4 秒展示出处。渲染完成后会在 Windows 资源管理器中选中视频。若直接使用 Release 中的 MP4 制作封面，先保存为 `output/v1.1/JVKE - this is what heartbreak feels like (V1.1 1080p60).mp4`。封面原图写入 `output/v1.1/covers/`，缩略图写入 `docs/covers/`。[V1.1 渲染入口](src/v1.1/render.py) · [封面脚本](src/v1.1/covers.py) · [V1 渲染入口](src/v1/render.py)
+
+## 原曲与署名
+
+JVKE 演唱，词曲 ZVC / JVKE / Aidan Penn Peterson，中文译词为开学恨苦。原曲、录音、歌词、译词、封面美术和钢琴改编谱的版权归各自原作者或权利人所有。[网易云音乐](https://music.163.com/song?id=1936117399) · [Apple Music](https://music.apple.com/us/song/1613552734) · [PianoBlox Sheets](https://pianoblox.com/sheets/this-is-what-heartbreak-feels-like)

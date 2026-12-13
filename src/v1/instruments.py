@@ -73,12 +73,12 @@ def header(bpm):
     return image
 
 
-def spectrum_axis():
+def spectrum_axis(label_y=76):
     image = Image.new("RGBA", (1920, 208))
     d = ImageDraw.Draw(image)
-    d.rounded_rectangle((69, 69, 73, 85), radius=2, fill=(217, 179, 111, 255))
-    lettering(d, (89, 76), "混音频谱", 29, INK)
-    lettering(d, (90, 109), f"{COUNT} 个频带", 19, MUTED)
+    d.rounded_rectangle((69, label_y-7, 73, label_y+9), radius=2, fill=(217, 179, 111, 255))
+    lettering(d, (89, label_y), "混音频谱", 29, INK)
+    lettering(d, (90, label_y+33), f"{COUNT} 个频带", 19, MUTED)
     left, right, base, _ = PLOT
     y = base - SCORE_BOTTOM
     for hz, title in [(20, "20 Hz"), (60, "60"), (125, "125"), (250, "250"),
@@ -92,17 +92,20 @@ def spectrum_axis():
 
 
 class InstrumentDesk(FoldingDesk):
+    title_art = staticmethod(title_art)
+    spectrum_label_y = 76
+
     def __init__(self, garden, data, source):
         super().__init__(garden, data)
         self.lyric_target = garden.lyric_target
-        self.title = self.upload(title_art())
+        self.title = self.upload(self.title_art())
         self.clock = BeatClock(data)
         self.spectrum = Spectrum(source, self.duration)
         self.live_bands = self.ctx.texture((COUNT, 1), 1, dtype="f4")
         self.live_bands.repeat_x = self.live_bands.repeat_y = False
         self.live_bands.filter = (gl.NEAREST, gl.NEAREST)
         self.heading = self.upload(header(60. / self.clock.period))
-        self.scale_labels = self.upload(spectrum_axis())
+        self.scale_labels = self.upload(spectrum_axis(self.spectrum_label_y))
         for row in (4, 5, 6, 7):
             image = Image.new("RGBA", (174, 66))
             d = ImageDraw.Draw(image)
@@ -185,9 +188,12 @@ class InstrumentDesk(FoldingDesk):
         self.title.use(3)
         self.label_vao.render(gl.TRIANGLE_STRIP,vertices=4)
 
+    def score_visibility(self, t):
+        return smooth((t-.7)/2.5)
+
     def render(self, t, length):
         end_card = smooth((t - self.credit_start) / .60)
-        score_alpha = smooth((t-.7)/2.5) * (1.-end_card)
+        score_alpha = self.score_visibility(t) * (1.-end_card)
         if t < 7.2:
             self.intro(t)
         if end_card < 1.:

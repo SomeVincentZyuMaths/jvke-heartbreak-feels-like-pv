@@ -13,6 +13,8 @@ def sections(path):
         if line.startswith("// -- "):
             name = line[6:].strip()
             blocks[name] = []
+        elif line.startswith('#include "') and line.endswith('"'):
+            blocks[name].append((path.parent / line[10:-1]).read_text(encoding="utf8"))
         elif blocks:
             blocks[name].append(line)
     return {name: "\n".join(rows) for name, rows in blocks.items()}
@@ -57,8 +59,8 @@ class Renderer:
         self.snakes = [(start, stop) for cue in cues
                        for word, (start, stop) in zip(cue.en.split(), cue.spans, strict=True)
                        if word.casefold() == "snake"]
-        self.type = Typography(ctx, cues)
-        self.type = InstrumentDesk(self, data, source)
+        self.type = getattr(self, "typography_type", Typography)(ctx, cues)
+        self.type = getattr(self, "desk_type", InstrumentDesk)(self, data, source)
         self.type.shader.update(sections(background))
         self.sky = self.type.program("screen.vert","night.frag")
         self.finish = self.type.program("screen.vert","film.frag")
